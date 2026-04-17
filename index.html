@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards — Semana 3 · Comunicación Escrita</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage:       #4a7c59;
+    --sage-dark:  #2d5a3d;
+    --sage-deep:  #1a3a26;
+    --sage-mid:   #5e9470;
+    --sage-light: #7db88f;
+    --mint:       #a8d5b5;
+    --mint-pale:  #d4edd9;
+    --cream:      #f5f0e8;
+    --warm-white: #faf7f2;
+    --bark:       #3b2f2f;
+    --bark-mid:   #5c4a3a;
+    --text-main:  #2a2a2a;
+    --text-sub:   #5a5a5a;
+    --gold:       #c9a84c;
+    --gold-light: #e8c97a;
+    --shadow-sm:  0 2px 12px rgba(45,90,61,0.10);
+    --shadow-md:  0 8px 32px rgba(45,90,61,0.18);
+    --shadow-lg:  0 20px 60px rgba(45,90,61,0.22);
+    --radius:     18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--warm-white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px;
+    color: var(--text-main);
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, var(--sage-deep) 0%, var(--sage-dark) 55%, var(--sage) 100%);
+    padding: 36px 40px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--mint);
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  header h1 em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+  header p.subtitle {
+    color: var(--mint);
+    font-size: 14px;
+    margin-top: 8px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    gap: 12px;
+    padding: 18px 24px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: #fff;
+    border: 1.5px solid var(--mint-pale);
+    border-radius: 40px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sage-dark);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s;
+  }
+  .stat-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-total   { background: var(--sage); }
+  .dot-ok      { background: #5cb85c; }
+  .dot-review  { background: #e8a030; }
+  .dot-pending { background: var(--mint); }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    width: 100%;
+    max-width: 780px;
+    padding: 16px 24px 0;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 7px;
+    background: var(--mint-pale);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sage), var(--sage-light));
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Controls ── */
+  .controls {
+    width: 100%;
+    max-width: 780px;
+    padding: 18px 24px 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: #fff;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, var(--sage-mid), var(--sage)); box-shadow: var(--shadow-md); }
+  .btn-outline {
+    background: #fff;
+    color: var(--sage-dark);
+    border: 1.5px solid var(--mint);
+  }
+  .btn-outline:hover { background: var(--mint-pale); border-color: var(--sage); }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #b8912e);
+    color: #fff;
+  }
+  .btn-gold:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold)); box-shadow: var(--shadow-md); }
+  .btn-danger {
+    background: #fff;
+    color: #c0392b;
+    border: 1.5px solid #f0b8b8;
+  }
+  .btn-danger:hover { background: #fdf0f0; border-color: #e57373; }
+
+  /* ── Card area ── */
+  .card-area {
+    width: 100%;
+    max-width: 780px;
+    padding: 24px 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-counter {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 14px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .card-counter span {
+    font-weight: 600;
+    color: var(--sage);
+  }
+
+  /* ── Flashcard ── */
+  .flashcard-wrapper {
+    width: 100%;
+    perspective: 1400px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .flashcard {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+    transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    border-radius: var(--radius);
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Question face */
+  .card-front {
+    background: linear-gradient(160deg, var(--sage-deep) 0%, var(--sage-dark) 60%, var(--sage) 100%);
+  }
+  .card-front .card-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    flex-shrink: 0;
+    filter: brightness(0.75) saturate(0.8);
+    transition: filter 0.3s;
+  }
+  .flashcard-wrapper:hover .card-front .card-img { filter: brightness(0.82) saturate(0.9); }
+  .card-front .card-body {
+    flex: 1;
+    padding: 22px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mint);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .card-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 2.8vw, 22px);
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.45;
+  }
+  .card-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 16px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Answer face */
+  .card-back {
+    background: var(--cream);
+    transform: rotateY(180deg);
+  }
+  .card-back .card-back-top {
+    background: linear-gradient(135deg, var(--sage-dark), var(--sage));
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-back-top .back-icon {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .card-back-top span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mint);
+    font-weight: 500;
+  }
+  .card-back .card-answer-body {
+    flex: 1;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-answer-text {
+    font-size: clamp(15px, 2.5vw, 19px);
+    color: var(--bark);
+    line-height: 1.65;
+    text-align: center;
+    font-weight: 400;
+  }
+  .card-back .card-bottom-bar {
+    background: rgba(74,124,89,0.06);
+    border-top: 1px solid rgba(74,124,89,0.12);
+    padding: 12px 28px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .mark-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 30px;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .mark-btn.ok    { color: #2d7d3a; border-color: #8ecc95; background: #f0faf1; }
+  .mark-btn.ok:hover    { background: #d0f0d5; border-color: #5cb85c; }
+  .mark-btn.review { color: #8a5c00; border-color: #e8c97a; background: #fdf9ee; }
+  .mark-btn.review:hover { background: #fdefc5; border-color: var(--gold); }
+
+  /* spacer for absolute card */
+  .card-spacer { height: 340px; width: 100%; }
+
+  /* ── Navigation ── */
+  .nav-row {
+    width: 100%;
+    max-width: 780px;
+    padding: 20px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav-arrow {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--mint);
+    background: #fff;
+    color: var(--sage-dark);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .nav-arrow:hover { background: var(--sage-dark); color: #fff; border-color: var(--sage-dark); box-shadow: var(--shadow-md); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-arrow:disabled:hover { background: #fff; color: var(--sage-dark); border-color: var(--mint); box-shadow: var(--shadow-sm); }
+
+  .dot-nav {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex: 1;
+  }
+  .dot-nav-item {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--mint-pale);
+    border: 1.5px solid var(--mint);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .dot-nav-item.active { background: var(--sage); border-color: var(--sage-dark); transform: scale(1.3); }
+  .dot-nav-item.known  { background: #5cb85c; border-color: #2d7d3a; }
+  .dot-nav-item.review-dot { background: var(--gold); border-color: #b8912e; }
+
+  /* ── Quick reference list ── */
+  .list-section {
+    width: 100%;
+    max-width: 780px;
+    padding: 32px 24px 0;
+    display: none;
+  }
+  .list-section.visible { display: block; }
+  .list-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--sage-deep);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--mint-pale);
+  }
+  .list-item {
+    background: #fff;
+    border: 1.5px solid var(--mint-pale);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .list-item:hover { border-color: var(--sage); box-shadow: var(--shadow-sm); }
+  .list-item.known { border-left: 4px solid #5cb85c; }
+  .list-item.review-item { border-left: 4px solid var(--gold); }
+  .list-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sage);
+    background: var(--mint-pale);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .list-q { font-size: 14px; color: var(--text-main); font-weight: 500; line-height: 1.4; }
+  .list-a { font-size: 12px; color: var(--text-sub); margin-top: 4px; line-height: 1.4; display: none; }
+  .list-item.expanded .list-a { display: block; }
+
+  /* ── End screen ── */
+  .end-screen {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    padding: 40px 24px;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .end-screen.visible { display: flex; }
+  .end-icon { font-size: 56px; }
+  .end-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--sage-deep);
+  }
+  .end-screen p { color: var(--text-sub); font-size: 15px; }
+  .score-badge {
+    background: linear-gradient(135deg, var(--sage), var(--sage-dark));
+    color: #fff;
+    font-size: 42px;
+    font-weight: 700;
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-md);
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* Transition */
+  .card-slide-enter { animation: slideIn 0.35s ease; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .card-slide-back { animation: slideBack 0.35s ease; }
+  @keyframes slideBack {
+    from { opacity: 0; transform: translateX(-40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Images for cards (SVG data URIs by topic) */
+  .card-front .card-img { background: linear-gradient(135deg, #1a3a26, #2d5a3d); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Semana 3</div>
+  <h1>Comunicación <em>Escrita</em></h1>
+  <p class="subtitle">Lenguaje, estructura y redacción · 19 tarjetas de estudio</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-chip"><span class="dot dot-total"></span>Total: <strong id="stat-total">19</strong></div>
+  <div class="stat-chip"><span class="dot dot-ok"></span>Sabidas: <strong id="stat-ok">0</strong></div>
+  <div class="stat-chip"><span class="dot dot-review"></span>Repasar: <strong id="stat-review">0</strong></div>
+  <div class="stat-chip"><span class="dot dot-pending"></span>Pendientes: <strong id="stat-pending">19</strong></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-header">
+    <span>Progreso</span><span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" onclick="flipCard()">🔄 Voltear</button>
+  <button class="btn btn-outline" onclick="shuffleCards()">🔀 Aleatorio</button>
+  <button class="btn btn-outline" onclick="filterMode('all')">📚 Todas</button>
+  <button class="btn btn-outline" onclick="filterMode('review')">⚡ Solo Repasar</button>
+  <button class="btn btn-gold" onclick="toggleList()">📋 Lista</button>
+  <button class="btn btn-danger" onclick="resetAll()">↺ Reiniciar</button>
+</div>
+
+<div class="card-area">
+  <div class="card-counter">Tarjeta <span id="card-num">1</span> de <span id="card-total">19</span></div>
+
+  <div class="flashcard-wrapper" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <!-- FRONT -->
+      <div class="card-face card-front">
+        <img class="card-img" id="card-image" src="" alt="tema" />
+        <div class="card-body">
+          <div>
+            <div class="card-label">🌿 Pregunta</div>
+            <div class="card-question" id="card-question">Cargando…</div>
+          </div>
+          <div class="card-hint">Toca para ver la respuesta →</div>
+        </div>
+      </div>
+      <!-- BACK -->
+      <div class="card-face card-back">
+        <div class="card-back-top">
+          <div class="back-icon">✦</div>
+          <span>Respuesta</span>
+        </div>
+        <div class="card-answer-body">
+          <div class="card-answer-text" id="card-answer">…</div>
+        </div>
+        <div class="card-bottom-bar">
+          <button class="mark-btn ok" onclick="markCard('known', event)">✓ Ya lo sé</button>
+          <button class="mark-btn review" onclick="markCard('review', event)">⚡ Repasar</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-spacer"></div>
+  </div>
+</div>
+
+<div class="nav-row">
+  <button class="nav-arrow" id="btn-prev" onclick="navigate(-1)">←</button>
+  <div class="dot-nav" id="dot-nav"></div>
+  <button class="nav-arrow" id="btn-next" onclick="navigate(1)">→</button>
+</div>
+
+<!-- End screen -->
+<div class="end-screen" id="end-screen">
+  <div class="end-icon">🌿</div>
+  <h2>¡Completaste la sesión!</h2>
+  <div class="score-badge" id="end-score">0%</div>
+  <p id="end-msg">Sigue practicando para dominar todos los conceptos.</p>
+  <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+    <button class="btn btn-primary" onclick="restartSession()">🔄 Volver a empezar</button>
+    <button class="btn btn-outline" onclick="filterMode('review')">⚡ Solo pendientes</button>
+  </div>
+</div>
+
+<!-- List section -->
+<div class="list-section" id="list-section">
+  <h2>📋 Referencia rápida</h2>
+  <div id="list-container"></div>
+</div>
+
+<script>
+const ALL_CARDS = [
+  {
+    q: "Según Harari, ¿qué implica el acto de escribir?",
+    a: "Plasmar sobre un soporte una serie de signos gráficos.",
+    img: "writing"
+  },
+  {
+    q: "¿Cómo define Harari la relación entre la escritura y el habla?",
+    a: "Como la representación material del habla o la huella permanente sobre un soporte físico.",
+    img: "language"
+  },
+  {
+    q: "¿Cuál es la principal ventaja del lenguaje escrito respecto al oral en la elaboración de discursos?",
+    a: "Permite pausas para pensar con detalle, corregir, suprimir o enriquecer lo comunicado.",
+    img: "thinking"
+  },
+  {
+    q: "¿Cuáles son los tres elementos que organizan un mensaje textual según Pazos Jiménez?",
+    a: "Contenido, forma y estilo.",
+    img: "structure"
+  },
+  {
+    q: "En un mensaje escrito, ¿qué constituye el contenido?",
+    a: "Lo esencial del texto, es decir, las ideas o pensamientos que lo sostienen.",
+    img: "ideas"
+  },
+  {
+    q: "En la organización de un mensaje, ¿a qué se refiere la forma?",
+    a: "Al modo en que se ordenan las palabras para construir las oraciones que plasman las ideas.",
+    img: "form"
+  },
+  {
+    q: "¿Qué implica la etapa de planificación de un texto según Machado Mateos?",
+    a: "Elegir el tipo de lenguaje según el receptor y seleccionar las ideas del texto.",
+    img: "planning"
+  },
+  {
+    q: "¿Cuáles son los dos pilares fundamentales en los que se sustenta el proceso de redacción?",
+    a: "Conocimiento del tema a tratar y conocimiento del uso correcto de la lengua.",
+    img: "pillars"
+  },
+  {
+    q: "¿Cuál es el propósito fundamental de la etapa de revisión tras redactar un texto?",
+    a: "Garantizar que el escrito sea comprendido según la intención real del emisor, sin ambigüedades.",
+    img: "revision"
+  },
+  {
+    q: "¿Cuándo se considera que un texto posee coherencia?",
+    a: "Cuando sus ideas guardan una relación lógica y consecuente con una posición definida.",
+    img: "coherence"
+  },
+  {
+    q: "¿Qué elementos componen la estructura lógica para resguardar la coherencia de un texto?",
+    a: "Introducción, desarrollo y conclusión.",
+    img: "structure"
+  },
+  {
+    q: "¿Qué información debe incluirse típicamente en la introducción de un texto escrito?",
+    a: "Datos, antecedentes generales de la situación y la tesis o proposición a defender.",
+    img: "intro"
+  },
+  {
+    q: "¿Cuál es la función del desarrollo dentro de la estructura de un escrito?",
+    a: "Exponer la problemática, el análisis del tema, los argumentos y los datos.",
+    img: "development"
+  },
+  {
+    q: "¿Qué elementos se presentan usualmente en la conclusión de un texto?",
+    a: "Una deducción objetiva, un resumen de detalles, comentarios finales y recomendaciones.",
+    img: "conclusion"
+  },
+  {
+    q: "¿Cuál es la utilidad principal de la cohesión en un escrito?",
+    a: "Enmarcar el texto en un eje espacio-temporal y evitar reiteraciones innecesarias.",
+    img: "cohesion"
+  },
+  {
+    q: "¿Qué ocurre si un texto posee cohesión pero carece de coherencia?",
+    a: "El texto resulta incomprensible porque el tópico central se desvirtúa a pesar de estar bien estructurado.",
+    img: "problem"
+  },
+  {
+    q: "¿Cuál es la ventaja de utilizar la herramienta de sinónimos al redactar?",
+    a: "Evitar la reiteración excesiva de palabras y adecuar el lenguaje al contexto específico.",
+    img: "synonyms"
+  },
+  {
+    q: "¿Cuál es el servicio principal que ofrece la plataforma Fundéu?",
+    a: "Brinda actualizaciones y curiosidades sobre el correcto uso de la lengua castellana por correo electrónico.",
+    img: "fundue"
+  },
+  {
+    q: "¿Qué impacto negativo puede tener la falta de ortografía y redacción en el ámbito formal?",
+    a: "Desvirtuar el mensaje comunicado o propiciar interpretaciones erróneas del mismo.",
+    img: "error"
+  }
+];
+
+// SVG images embedded as data URIs for each card type
+const IMAGES = {
+  writing:     svgImg('#2d5a3d','#7db88f','✍','Escribir'),
+  language:    svgImg('#1a3a26','#a8d5b5','💬','Lenguaje'),
+  thinking:    svgImg('#2d5a3d','#c9a84c','💡','Pensar'),
+  structure:   svgImg('#1a3a26','#7db88f','📐','Estructura'),
+  ideas:       svgImg('#2d5a3d','#a8d5b5','🧠','Ideas'),
+  form:        svgImg('#1a3a26','#c9a84c','📝','Forma'),
+  planning:    svgImg('#2d5a3d','#7db88f','🗺','Planificar'),
+  pillars:     svgImg('#1a3a26','#a8d5b5','🏛','Pilares'),
+  revision:    svgImg('#2d5a3d','#c9a84c','🔍','Revisión'),
+  coherence:   svgImg('#1a3a26','#7db88f','🔗','Coherencia'),
+  intro:       svgImg('#2d5a3d','#a8d5b5','📖','Introducción'),
+  development: svgImg('#1a3a26','#c9a84c','📈','Desarrollo'),
+  conclusion:  svgImg('#2d5a3d','#7db88f','🏁','Conclusión'),
+  cohesion:    svgImg('#1a3a26','#a8d5b5','🧩','Cohesión'),
+  problem:     svgImg('#2d5a3d','#c9a84c','⚠','Problema'),
+  synonyms:    svgImg('#1a3a26','#7db88f','📚','Sinónimos'),
+  fundue:      svgImg('#2d5a3d','#a8d5b5','🌐','Fundéu'),
+  error:       svgImg('#1a3a26','#c9a84c','✏','Ortografía'),
+};
+
+function svgImg(bg, accent, emoji, label) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='780' height='160'>
+    <defs>
+      <pattern id='p' width='40' height='40' patternUnits='userSpaceOnUse'>
+        <circle cx='20' cy='20' r='1.5' fill='${accent}' opacity='0.18'/>
+      </pattern>
+      <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+        <stop offset='0%' stop-color='${bg}'/>
+        <stop offset='100%' stop-color='${bg}cc'/>
+      </linearGradient>
+    </defs>
+    <rect width='780' height='160' fill='url(#g)'/>
+    <rect width='780' height='160' fill='url(#p)'/>
+    <text x='390' y='85' text-anchor='middle' dominant-baseline='middle' font-size='54' opacity='0.55'>${emoji}</text>
+    <text x='390' y='138' text-anchor='middle' font-family='serif' font-size='13' fill='${accent}' opacity='0.6' letter-spacing='3'>${label.toUpperCase()}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// State
+let cards = [...ALL_CARDS];
+let current = 0;
+let isFlipped = false;
+let status = {}; // index -> 'known' | 'review'
+let activeFilter = 'all';
+let filteredIndices = cards.map((_, i) => i);
+let filteredPos = 0;
+
+function getCurrentOriginalIdx() {
+  return filteredIndices[filteredPos];
+}
+
+function renderCard(dir = 1) {
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped', 'card-slide-enter', 'card-slide-back');
+  void fc.offsetWidth;
+  fc.classList.add(dir >= 0 ? 'card-slide-enter' : 'card-slide-back');
+  isFlipped = false;
+
+  const idx = getCurrentOriginalIdx();
+  const card = cards[idx];
+
+  document.getElementById('card-question').textContent = card.q;
+  document.getElementById('card-answer').textContent = card.a;
+  document.getElementById('card-image').src = IMAGES[card.img] || IMAGES.writing;
+  document.getElementById('card-num').textContent = filteredPos + 1;
+  document.getElementById('card-total').textContent = filteredIndices.length;
+
+  updateDots();
+  updateNav();
+  updateStats();
+}
+
+function flipCard() {
+  const fc = document.getElementById('flashcard');
+  isFlipped = !isFlipped;
+  fc.classList.toggle('flipped', isFlipped);
+}
+
+function navigate(dir) {
+  const newPos = filteredPos + dir;
+  if (newPos < 0 || newPos >= filteredIndices.length) return;
+  filteredPos = newPos;
+  renderCard(dir);
+}
+
+function markCard(type, e) {
+  e && e.stopPropagation();
+  const idx = getCurrentOriginalIdx();
+  status[idx] = type;
+  updateStats();
+  updateDots();
+
+  // auto-advance
+  setTimeout(() => {
+    if (filteredPos < filteredIndices.length - 1) {
+      filteredPos++;
+      renderCard(1);
+    } else {
+      checkCompletion();
+    }
+  }, 320);
+}
+
+function updateNav() {
+  document.getElementById('btn-prev').disabled = filteredPos === 0;
+  document.getElementById('btn-next').disabled = filteredPos === filteredIndices.length - 1;
+}
+
+function updateDots() {
+  const nav = document.getElementById('dot-nav');
+  nav.innerHTML = '';
+  filteredIndices.forEach((origIdx, pos) => {
+    const d = document.createElement('div');
+    d.className = 'dot-nav-item';
+    if (pos === filteredPos) d.classList.add('active');
+    else if (status[origIdx] === 'known') d.classList.add('known');
+    else if (status[origIdx] === 'review') d.classList.add('review-dot');
+    d.onclick = () => { filteredPos = pos; renderCard(pos > filteredPos ? 1 : -1); };
+    nav.appendChild(d);
+  });
+}
+
+function updateStats() {
+  const known = Object.values(status).filter(v => v === 'known').length;
+  const review = Object.values(status).filter(v => v === 'review').length;
+  const total = ALL_CARDS.length;
+  const done = known + review;
+  const pending = total - done;
+  const pct = Math.round(done / total * 100);
+
+  document.getElementById('stat-ok').textContent = known;
+  document.getElementById('stat-review').textContent = review;
+  document.getElementById('stat-pending').textContent = pending;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function shuffleCards() {
+  filteredIndices = [...filteredIndices].sort(() => Math.random() - 0.5);
+  filteredPos = 0;
+  renderCard(1);
+}
+
+function filterMode(mode) {
+  activeFilter = mode;
+  if (mode === 'all') {
+    filteredIndices = ALL_CARDS.map((_, i) => i);
+  } else if (mode === 'review') {
+    filteredIndices = ALL_CARDS.map((_, i) => i).filter(i => status[i] === 'review' || !status[i]);
+    if (filteredIndices.length === 0) {
+      alert('¡No hay tarjetas pendientes! Usa "Todas" para ver todo el mazo.');
+      filteredIndices = ALL_CARDS.map((_, i) => i);
+      activeFilter = 'all';
+    }
+  }
+  filteredPos = 0;
+  document.getElementById('end-screen').classList.remove('visible');
+  document.querySelector('.card-area').style.display = '';
+  document.querySelector('.nav-row').style.display = '';
+  renderCard(1);
+}
+
+function resetAll() {
+  status = {};
+  filteredIndices = ALL_CARDS.map((_, i) => i);
+  activeFilter = 'all';
+  filteredPos = 0;
+  document.getElementById('end-screen').classList.remove('visible');
+  document.querySelector('.card-area').style.display = '';
+  document.querySelector('.nav-row').style.display = '';
+  updateStats();
+  renderCard(1);
+  buildList();
+}
+
+function checkCompletion() {
+  const done = Object.keys(status).length;
+  if (done >= filteredIndices.length) {
+    const known = Object.values(status).filter(v => v === 'known').length;
+    const pct = Math.round(known / ALL_CARDS.length * 100);
+    document.getElementById('end-score').textContent = pct + '%';
+    const msgs = [
+      pct === 100 ? '¡Dominas todos los conceptos! 🎉' :
+      pct >= 70   ? 'Muy bien, casi lo tienes. ¡Un poco más!' :
+                    'Sigue practicando, vas por buen camino.'
+    ];
+    document.getElementById('end-msg').textContent = msgs[0];
+    document.getElementById('end-screen').classList.add('visible');
+  }
+}
+
+function restartSession() {
+  resetAll();
+}
+
+function toggleList() {
+  const sec = document.getElementById('list-section');
+  sec.classList.toggle('visible');
+  if (sec.classList.contains('visible')) buildList();
+}
+
+function buildList() {
+  const container = document.getElementById('list-container');
+  container.innerHTML = '';
+  ALL_CARDS.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'list-item' + (status[i] === 'known' ? ' known' : status[i] === 'review' ? ' review-item' : '');
+    div.innerHTML = `<div class="list-num">${i+1}</div>
+      <div><div class="list-q">${card.q}</div><div class="list-a">${card.a}</div></div>`;
+    div.onclick = () => div.classList.toggle('expanded');
+    container.appendChild(div);
+  });
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+  if (e.key === 'ArrowLeft') navigate(-1);
+  if (e.key === 'Enter' || e.key === 'f') flipCard();
+  if (e.key === '1') markCard('known');
+  if (e.key === '2') markCard('review');
+});
+
+// Init
+renderCard(1);
+buildList();
+</script>
+</body>
+</html>
